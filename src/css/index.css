@@ -1,0 +1,184 @@
+/* ═══════════════════════════════════════════════════════════ */
+/* DESIGN SYSTEM & GLOBAL STYLES                              */
+/* ═══════════════════════════════════════════════════════════ */
+
+:root {
+    /* Color Palette */
+    --color-espresso: #2B1F1A;
+    --color-dark-coffee: #1A1412;
+    --color-mocha-beige: #B89B7A;
+    --color-cream-ivory: #F5EEE6;
+    --color-champagne-gold: #D6B98C;
+    --color-matte-black: #0D0D0D;
+    
+    /* Transparent variations */
+    --color-glass-bg: rgba(26, 20, 18, 0.45);
+    --color-glass-border: rgba(184, 155, 122, 0.15);
+    --color-glass-highlight: rgba(214, 185, 140, 0.1);
+    
+    /* Fonts */
+    --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-secondary: 'Poppins', sans-serif;
+    --font-editorial-serif: 'Didot', 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+    --font-body-serif: 'Cormorant Garamond', Georgia, serif;
+    --font-title-serif: 'Playfair Display', serif;
+    
+    /* Layout */
+    --max-width: 1400px;
+    --nav-height: 80px;
+}
+
+/* Reset & Box Model */
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    scroll-behavior: smooth;
+    font-size: 16px;
+    background-color: var(--color-matte-black);
+    color: var(--color-cream-ivory);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+    font-family: var(--font-primary);
+    line-height: 1.6;
+    overflow-x: hidden;
+    background-color: var(--color-matte-black);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--color-matte-black);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--color-espresso);
+    border-radius: 4px;
+    border: 2px solid var(--color-matte-black);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--color-mocha-beige);
+}
+
+/* Typography & Links */
+h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-title-serif);
+    font-weight: 400;
+    letter-spacing: 0.05em;
+    color: var(--color-cream-ivory);
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+button, input, select, textarea {
+    font-family: inherit;
+    color: inherit;
+    background: none;
+    border: none;
+    outline: none;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+}
+
+/* Glassmorphism utility */
+.glass-panel {
+    background: var(--color-glass-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--color-glass-border);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.57);
+}
+
+/* Layout Containers */
+.container {
+    width: 100%;
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 0 2rem;
+}
+
+/* Common Section Styles */
+section {
+    position: relative;
+    padding: 100px 0;
+    overflow: hidden;
+}
+
+/* Section Header Styles */
+.section-header {
+    text-align: center;
+    margin-bottom: 60px;
+    position: relative;
+    z-index: 10;
+}
+
+.section-eyebrow {
+    font-family: var(--font-secondary);
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.3em;
+    color: var(--color-mocha-beige);
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 12px;
+}
+
+.section-title {
+    font-family: var(--font-editorial-serif);
+    font-size: 3rem;
+    font-weight: 300;
+    letter-spacing: 0.1em;
+    color: var(--color-cream-ivory);
+    text-transform: uppercase;
+    line-height: 1.2;
+}
+
+@media (max-width: 768px) {
+    .section-title {
+        font-size: 2.2rem;
+    }
+}
+
+.section-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.divider-diamond {
+    color: var(--color-champagne-gold);
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    opacity: 0.8;
+}
+
+/* Scroll Animation Reveal Classes */
+.reveal-item {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1), transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal-item.active {
+    opacity: 1;
+    transform: translateY(0);
+}
