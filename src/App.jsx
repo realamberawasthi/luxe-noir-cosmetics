@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { DEFAULT_PRODUCTS } from './data/productsData';
-import { DEFAULT_REVIEWS } from './data/reviewsData';
 
 export default function App() {
 
@@ -18,19 +17,6 @@ export default function App() {
     }
     localStorage.setItem('luxenoir_products', JSON.stringify(DEFAULT_PRODUCTS));
     return DEFAULT_PRODUCTS;
-  });
-
-  const [reviews, setReviews] = useState(() => {
-    const saved = localStorage.getItem('luxenoir_reviews');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {
-        console.error("Failed to parse reviews:", e);
-      }
-    }
-    localStorage.setItem('luxenoir_reviews', JSON.stringify(DEFAULT_REVIEWS));
-    return DEFAULT_REVIEWS;
   });
 
   const [activeCategory, setActiveCategory] = useState('all');
@@ -75,10 +61,6 @@ export default function App() {
   }, [products]);
 
   useEffect(() => {
-    localStorage.setItem('luxenoir_reviews', JSON.stringify(reviews));
-  }, [reviews]);
-
-  useEffect(() => {
     if (selectedProduct) {
       document.body.style.overflow = 'hidden';
     } else {
@@ -93,7 +75,7 @@ export default function App() {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 50);
 
-      const sections = ['hero', 'editorial', 'sale', 'products', 'reviews', 'footer'];
+      const sections = ['hero', 'editorial', 'sale', 'products', 'footer'];
       const scrollPosition = window.scrollY + 120; 
 
       for (const sectionId of sections) {
@@ -342,7 +324,7 @@ export default function App() {
       <nav id="navbar" className={`navbar ${isScrolled ? 'scrolled' : ''}`}>
         <a href="#hero" className="navbar-brand" onClick={(e) => smoothScrollTo(e, 'hero')}>LUXE NOIR</a>
         <div className="navbar-links" id="navbar-links">
-          {['hero', 'editorial', 'sale', 'products', 'reviews'].map(section => (
+          {['hero', 'editorial', 'sale', 'products'].map(section => (
             <a
               key={section}
               href={`#${section}`}
@@ -370,7 +352,7 @@ export default function App() {
 
       {/* MOBILE NAVIGATION MENU */}
       <div id="mobile-menu" className={`mobile-menu ${isMobileMenuOpen ? 'open' : ''}`}>
-        {['hero', 'editorial', 'sale', 'products', 'reviews'].map(section => (
+        {['hero', 'editorial', 'sale', 'products'].map(section => (
           <a
             key={section}
             href={`#${section}`}
@@ -685,40 +667,6 @@ export default function App() {
                   </div>
                 )}
               </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* REVIEWS SECTION */}
-      <section id="reviews" className="reviews-section">
-        <div className="reviews-bg">
-          <div className="reviews-gradient"></div>
-          <div className="reviews-blur-orb orb-1"></div>
-          <div className="reviews-blur-orb orb-2"></div>
-          <div className="reviews-blur-orb orb-3"></div>
-        </div>
-        <div className="reviews-content">
-          <div className="reviews-header reveal-item">
-            <span className="reviews-eyebrow">TESTIMONIALS</span>
-            <h2 className="reviews-title">WHAT THEY SAY</h2>
-            <div className="reviews-divider">
-              <span className="divider-diamond">◆</span>
-            </div>
-          </div>
-          <div className="reviews-track-wrapper">
-            <div className="reviews-grid" id="reviews-grid">
-              {reviews.map((review, i) => (
-                <div key={i} className="review-card reveal-item" style={{ animationDelay: `${i * 0.2}s` }}>
-                  <div className="review-quote-mark">“</div>
-                  <div className="review-rating">{renderStars(review.rating)}</div>
-                  <p className="review-text">{review.text}</p>
-                  <div className="reviewer-info">
-                    <span className="reviewer-name">{review.name}</span>
-                    <span className="reviewer-title">{review.title}</span>
-                  </div>
-                </div>
-              ))}
             </div>
           </div>
         </div>

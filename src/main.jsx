@@ -11,7 +11,6 @@ import './css/editorial.css'
 import './css/campaign.css'
 import './css/sale.css'
 import './css/products.css'
-import './css/reviews.css'
 import './css/admin.css'
 import './css/footer.css'
 
