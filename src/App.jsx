@@ -19,6 +19,19 @@ export default function App() {
     return DEFAULT_PRODUCTS;
   });
 
+  const [cart, setCart] = useState(() => {
+    const saved = localStorage.getItem('luxenoir_cart');
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch (e) {
+        console.error("Failed to parse cart:", e);
+      }
+    }
+    return [];
+  });
+
+  const [isCartOpen, setIsCartOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState('all');
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -61,7 +74,11 @@ export default function App() {
   }, [products]);
 
   useEffect(() => {
-    if (selectedProduct) {
+    localStorage.setItem('luxenoir_cart', JSON.stringify(cart));
+  }, [cart]);
+
+  useEffect(() => {
+    if (selectedProduct || isCartOpen) {
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = '';
@@ -69,7 +86,48 @@ export default function App() {
     return () => {
       document.body.style.overflow = '';
     };
-  }, [selectedProduct]);
+  }, [selectedProduct, isCartOpen]);
+
+  const addToCart = (product) => {
+    setCart(prevCart => {
+      const existingIndex = prevCart.findIndex(item => item.id === product.id);
+      if (existingIndex > -1) {
+        const updated = [...prevCart];
+        updated[existingIndex] = {
+          ...updated[existingIndex],
+          quantity: updated[existingIndex].quantity + 1
+        };
+        return updated;
+      } else {
+        return [...prevCart, { ...product, quantity: 1 }];
+      }
+    });
+  };
+
+  const updateCartQuantity = (productId, delta) => {
+    setCart(prevCart => {
+      return prevCart.map(item => {
+        if (item.id === productId) {
+          const newQty = item.quantity + delta;
+          return newQty > 0 ? { ...item, quantity: newQty } : null;
+        }
+        return item;
+      }).filter(Boolean);
+    });
+  };
+
+  const removeFromCart = (productId) => {
+    setCart(prevCart => prevCart.filter(item => item.id !== productId));
+  };
+
+  const totalCartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+  const cartSubtotal = cart.reduce((sum, item) => {
+    const finalPrice = item.discount > 0
+      ? Math.round(item.price * (1 - item.discount / 100))
+      : item.price;
+    return sum + (finalPrice * item.quantity);
+  }, 0);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -336,6 +394,21 @@ export default function App() {
           ))}
         </div>
         <div className="navbar-right">
+          <button
+            id="cart-btn"
+            className="cart-nav-btn"
+            aria-label="View Cart"
+            onClick={() => setIsCartOpen(true)}
+          >
+            <svg className="cart-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4H6z" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <path d="M16 10a4 4 0 01-8 0" />
+            </svg>
+            {totalCartCount > 0 && (
+              <span className="cart-count-badge">{totalCartCount}</span>
+            )}
+          </button>
           <button id="admin-btn" className="admin-btn" onClick={() => setIsAdminOpen(true)}>Admin Panel</button>
           <button
             id="navbar-toggle"
@@ -363,11 +436,21 @@ export default function App() {
           </a>
         ))}
         <button
+          id="mobile-cart-btn"
+          className="admin-btn mobile"
+          style={{ marginBottom: '0.5rem' }}
+          onClick={() => {
+            setIsMobileMenuOpen(false);
+            setIsCartOpen(true);
+          }}
+        >
+          Cart ({totalCartCount})
+        </button>
+        <button
           id="mobile-admin-btn"
           className="admin-btn mobile"
           onClick={() => {
             setIsMobileMenuOpen(false);
-            
             setIsAdminOpen(true);
           }}
         >
@@ -660,7 +743,10 @@ export default function App() {
                     <button
                       className="modal-cta-btn"
                       id="modal-add-to-bag"
-                      onClick={() => alert(`✦ ${selectedProduct.name} has been added to your curated luxury collection.`)}
+                      onClick={() => {
+                        addToCart(selectedProduct);
+                        alert(`✦ ${selectedProduct.name} has been added to your curated luxury collection.`);
+                      }}
                     >
                       Add to Collection
                     </button>
@@ -903,6 +989,133 @@ export default function App() {
             </div>
           </div>
         )}
+      </div>
+
+      {/* CART SIDE DRAWER MODAL */}
+      <div className={`cart-side-modal ${isCartOpen ? 'open' : ''}`} id="cart-side-modal" onClick={() => setIsCartOpen(false)}>
+        <div className="cart-modal-glass" onClick={(e) => e.stopPropagation()}>
+          <div className="cart-header">
+            <div className="cart-title-box">
+              <h3 className="cart-title">YOUR SELECTIONS</h3>
+              <span className="cart-subtitle">{totalCartCount} {totalCartCount === 1 ? 'ITEM' : 'ITEMS'}</span>
+            </div>
+            <button
+              className="side-modal-close"
+              id="cart-modal-close"
+              aria-label="Close cart"
+              onClick={() => setIsCartOpen(false)}
+            >
+              &times;
+            </button>
+          </div>
+
+          <div className="cart-body">
+            {cart.length === 0 ? (
+              <div className="cart-empty-state">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--color-mocha-beige)" strokeWidth="1" opacity="0.6">
+                  <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4H6z" />
+                  <line x1="3" y1="6" x2="21" y2="6" />
+                  <path d="M16 10a4 4 0 01-8 0" />
+                </svg>
+                <p className="cart-empty-title">Your curated collection is empty</p>
+                <p className="cart-empty-text">Explore our timeless products and add your desired items.</p>
+                <button
+                  className="modal-cta-btn cart-explore-btn"
+                  onClick={(e) => {
+                    setIsCartOpen(false);
+                    smoothScrollTo(e, 'products');
+                  }}
+                >
+                  Explore Collection
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="cart-items-list">
+                  {cart.map(item => {
+                    const finalUnitPrice = item.discount > 0
+                      ? Math.round(item.price * (1 - item.discount / 100))
+                      : item.price;
+                    const itemTotal = finalUnitPrice * item.quantity;
+
+                    return (
+                      <div key={item.id} className="cart-item-row">
+                        <div className="cart-item-img-wrap">
+                          <img src={getImageSource(item)} alt={item.name} className="cart-item-img" />
+                        </div>
+                        <div className="cart-item-details">
+                          <div className="cart-item-header">
+                            <span className="cart-item-cat">{item.category}</span>
+                            <button
+                              className="cart-item-remove"
+                              title="Remove item"
+                              onClick={() => removeFromCart(item.id)}
+                            >
+                              &times;
+                            </button>
+                          </div>
+                          <h4 className="cart-item-title">{item.name}</h4>
+                          <div className="cart-item-price-row">
+                            <span className="cart-item-unit-price">₹{finalUnitPrice.toLocaleString('en-IN')}</span>
+                            {item.discount > 0 && (
+                              <span className="cart-item-orig-price">₹{item.price.toLocaleString('en-IN')}</span>
+                            )}
+                          </div>
+                          <div className="cart-item-actions">
+                            <div className="cart-qty-control">
+                              <button
+                                className="cart-qty-btn"
+                                aria-label="Decrease quantity"
+                                onClick={() => updateCartQuantity(item.id, -1)}
+                              >
+                                –
+                              </button>
+                              <span className="cart-qty-val">{item.quantity}</span>
+                              <button
+                                className="cart-qty-btn"
+                                aria-label="Increase quantity"
+                                onClick={() => updateCartQuantity(item.id, 1)}
+                              >
+                                +
+                              </button>
+                            </div>
+                            <span className="cart-item-total">₹{itemTotal.toLocaleString('en-IN')}</span>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="cart-summary-footer">
+                  <div className="cart-summary-line">
+                    <span>Subtotal</span>
+                    <span>₹{cartSubtotal.toLocaleString('en-IN')}</span>
+                  </div>
+                  <div className="cart-summary-line shipping">
+                    <span>Shipping</span>
+                    <span className="free-shipping">Complimentary</span>
+                  </div>
+                  <div className="cart-summary-divider"></div>
+                  <div className="cart-summary-line total">
+                    <span>Total</span>
+                    <span>₹{cartSubtotal.toLocaleString('en-IN')}</span>
+                  </div>
+                  <button
+                    className="modal-cta-btn cart-checkout-btn"
+                    onClick={() => {
+                      alert(`✦ Thank you for choosing LUXE NOIR. Your order total of ₹${cartSubtotal.toLocaleString('en-IN')} has been placed successfully.`);
+                      setCart([]);
+                      setIsCartOpen(false);
+                    }}
+                  >
+                    Proceed to Checkout ✦
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
       </div>
     </>
   );

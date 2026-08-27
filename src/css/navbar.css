@@ -215,6 +215,52 @@
     text-align: center;
 }
 
+/* Cart Navbar Button */
+.cart-nav-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border: 1px solid rgba(214, 185, 140, 0.4);
+    background: transparent;
+    color: var(--color-champagne-gold);
+    cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cart-nav-btn:hover {
+    background-color: var(--color-champagne-gold);
+    color: var(--color-dark-coffee);
+    box-shadow: 0 0 15px rgba(214, 185, 140, 0.4);
+}
+
+.cart-count-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    background-color: var(--color-champagne-gold);
+    color: var(--color-dark-coffee);
+    font-family: var(--font-secondary);
+    font-size: 0.65rem;
+    font-weight: 700;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    border: 1px solid var(--color-dark-coffee);
+    transition: all 0.3s ease;
+}
+
+.cart-nav-btn:hover .cart-count-badge {
+    background-color: var(--color-cream-ivory);
+    color: var(--color-dark-coffee);
+}
+
 /* Responsive adjustments */
 @media (max-width: 1024px) {
     .navbar {
